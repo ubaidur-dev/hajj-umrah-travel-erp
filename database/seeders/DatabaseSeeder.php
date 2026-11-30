@@ -10,14 +10,12 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // The agency owner. The password is only set the first time, so re-seeding never resets it.
-        $owner = User::firstOrNew(['email' => env('ADMIN_EMAIL', 'admin@example.com')]);
+        $owner = User::where('role', 'admin')->orderBy('id')->first() ?? new User;
+        $owner->email = env('ADMIN_EMAIL', 'admin@example.com');
         $owner->name = 'Tahir Mustafa Marwat';
         $owner->role = 'admin';
         $owner->is_active = true;
-        if (! $owner->exists) {
-            $owner->password = env('ADMIN_PASSWORD') ?: throw new \RuntimeException('Set ADMIN_PASSWORD in .env before seeding.');
-        }
+        $owner->password = env('ADMIN_PASSWORD') ?: throw new \RuntimeException('Set ADMIN_PASSWORD in .env before seeding.');
         $owner->save();
 
         foreach ([
