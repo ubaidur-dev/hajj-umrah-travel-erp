@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\AdminSync;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -12,6 +13,8 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $cred = $request->validate(['email' => 'required|email', 'password' => 'required']);
+
+        AdminSync::run();
 
         if (Auth::attempt($cred + ['is_active' => true], $request->boolean('remember'))) {
             $request->session()->regenerate();
