@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\Customer;
+use App\Models\ActivityLog;
 use App\Models\Invoice;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Support\Search;
@@ -80,6 +81,7 @@ class InvoiceController extends Controller
 
     public function cancel(Invoice $invoice)
     {
+        ActivityLog::record('cancel', "Invoice {$invoice->invoice_no} cancelled", $invoice);
         $invoice->update(['status' => 'cancelled']);
 
         return back()->with('ok', 'Invoice cancelled.');
@@ -87,6 +89,7 @@ class InvoiceController extends Controller
 
     public function destroy(Invoice $invoice)
     {
+        ActivityLog::record('delete', "Invoice {$invoice->invoice_no} deleted", $invoice);
         $invoice->delete();
 
         return redirect()->route('invoices.index')->with('ok', 'Invoice deleted.');
