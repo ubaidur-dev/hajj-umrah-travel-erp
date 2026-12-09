@@ -6,7 +6,9 @@ use App\Models\ActivityLog;
 use App\Models\Customer;
 use App\Support\Pk;
 use App\Support\Search;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class CustomerController extends Controller
 {
@@ -36,13 +38,12 @@ class CustomerController extends Controller
         return view('customers.index', ['cities' => Customer::whereNotNull('city')->where('city', '!=', '')->distinct()->orderBy('city')->pluck('city'), 'customers' => $q->latest('id')->paginate(10)->withQueryString()]);
     }
 
-    /** Used by the "Add new customer" pop-up inside the booking form. */
     public function quick(Request $r)
     {
         $c = Customer::create($r->validate(['name' => 'required|string|max:150', 'phone' => Pk::phone(), 'passport_no' => Pk::passport(), 'cnic' => Pk::cnic()], Pk::messages()));
         ActivityLog::record('create', "Customer added: {$c->name}", $c);
 
-        return response()->json(['id' => $c->id, 'label' => $c->name.($c->phone ? ' · '.$c->phone : '')]);
+        return response()->json(['id' => $c->id, 'label' => $c->name.($c->phone ? ' | '.$c->phone : '')]);
     }
 
     public function create() { return view('customers.form', ['customer' => new Customer]); }
@@ -71,11 +72,21 @@ class CustomerController extends Controller
         return redirect()->route('customers.show', $customer)->with('ok', 'Customer updated.');
     }
 
+    public function statement(Customer $customer)
+    {
+        $customer->load(['bookings' => fn ($q) => $q->orderBy('booking_date')->orderBy('id')->with('payments')]);
+        $pdf = Pdf::loadView('pdf.statement', compact('customer'))->setPaper('a4');
+        $name = 'Statement-'.Str::slug($customer->name).'.pdf';
+
+        return request()->boolean('download') ? $pdf->download($name) : $pdf->stream($name);
+    }
+
     public function destroy(Customer $customer)
     {
         if ($customer->bookings()->exists()) {
             return back()->with('err', 'This customer has bookings and cannot be deleted.');
         }
+        ActivityLog::record('delete', "Customer {$customer->name} deleted", $customer);
         $customer->delete();
 
         return redirect()->route('customers.index')->with('ok', 'Customer deleted.');
