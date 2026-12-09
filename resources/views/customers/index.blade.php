@@ -3,8 +3,8 @@
 @section('content')
 <div class="card">
   <div class="card-h">
-    <form data-auto class="flex gap-2"><input name="q" value="{{ request('q') }}" placeholder="Search name, mobile, CNIC, passport…" class="inp w-72" data-suggest="customers" autocomplete="off" spellcheck="false"><button class="btn btn-light">Search</button></form>
-    <a href="{{ route('customers.create') }}" class="btn btn-primary">+ Add Customer</a>
+    <form data-auto class="flex flex-wrap items-end gap-2"><input name="q" value="{{ request('q') }}" placeholder="Search name, mobile, CNIC, passport…" class="inp w-72" data-suggest="customers" autocomplete="off" spellcheck="false"><select name="city" class="inp w-44"><option value="">All cities</option>@foreach($cities as $c)<option value="{{ $c }}" @selected(request('city')==$c)>{{ $c }}</option>@endforeach</select><button type="button" data-reset hidden class="btn btn-light !text-red-600 hover:!bg-red-50 pb-2 self-end">✕ Clear</button></form>
+    <div class="flex gap-2">@if(auth()->user()->isManager())<a href="{{ route('customers.import') }}" class="btn btn-light">Import</a>@endif<a href="{{ route('customers.create') }}" class="btn btn-primary">+ Add Customer</a></div>
   </div>
   <div data-live>
   <div class="overflow-x-auto"><table class="tbl">
