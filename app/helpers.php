@@ -15,7 +15,6 @@ if (! function_exists('dt')) {
 }
 
 if (! function_exists('wa_link')) {
-    /** WhatsApp click-to-chat link; Pakistani numbers (03xx...) become 923xx... */
     function wa_link(?string $phone, string $text = ''): ?string
     {
         $n = preg_replace('/\D/', '', (string) $phone);
@@ -33,7 +32,6 @@ if (! function_exists('wa_link')) {
 }
 
 if (! function_exists('agency_logo_url')) {
-    /** Logo uploaded in Settings (Spatie Media Library) or the default Gulshan-e-Harmain logo. */
     function agency_logo_url(): string
     {
         static $url;
