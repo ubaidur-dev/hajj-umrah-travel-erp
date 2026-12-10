@@ -20,7 +20,7 @@ class Invoice extends Model
 
     public function getBalanceAttribute(): float { return max(0, (float) $this->total - (float) $this->paid); }
 
-    public static function newNumber(): string { return Num::next('INV', 'invoices', 'invoice_no'); }
+    public static function newNumber(): string { return Num::next('GEH', 'invoices', 'invoice_no', 5); }
 
     public function recalc(): static
     {
@@ -33,7 +33,6 @@ class Invoice extends Model
         return $this->syncPaid();
     }
 
-    /** Paid amount follows the booking's payments (capped at invoice total). */
     public function syncPaid(): static
     {
         if ($this->status === 'cancelled') {
