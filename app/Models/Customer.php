@@ -16,13 +16,11 @@ class Customer extends Model implements HasMedia
         $this->addMediaCollection('documents');
     }
 
-
     protected $guarded = [];
 
     public function bookings() { return $this->hasMany(Booking::class); }
     public function invoices() { return $this->hasMany(Invoice::class); }
 
-    /** Total still owed by this customer across live bookings. */
     public function getBalanceAttribute(): float
     {
         return (float) $this->bookings()->where('status', '!=', 'cancelled')->get()->sum(fn ($b) => $b->due);
